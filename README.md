@@ -19,3 +19,7 @@ Certification is self-run, and it happens here:
 Anyone who reproduces a failure on a listed device will be able to report it here, with their own bundle. A confirmed failure withdraws the listing until a fixed firmware is listed.
 
 The [certification guide](https://github.com/tslan-org/cert-tool/blob/main/docs/guide.md#8-certify-a-device) has the details.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
