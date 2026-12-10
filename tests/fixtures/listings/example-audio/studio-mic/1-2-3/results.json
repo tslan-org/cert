@@ -1,0 +1,71 @@
+{
+  "tool": "tslan-cert",
+  "tool_version": "0.1.0",
+  "dut": "Example only, not a real device: the listings repository's test fixture",
+  "profiles_source": "tslan-org/profiles 4fff09e6466b",
+  "results": [
+    {
+      "test": "CORE-01.1",
+      "requirement": "CORE-01",
+      "requirement_text": "Sends `Pdelay_Req` within the interval limits at the default interval, and lengthens its Pdelay interval to no more than 1 s",
+      "reference": "§2.2",
+      "title": "Pdelay_Req intervals",
+      "verdict": "PASS",
+      "summary": "30 intervals between 998 ms and 1002 ms",
+      "evidence": [
+        { "seconds": 0.0, "note": "link up" },
+        { "seconds": 30.0, "note": "30 intervals, longest 1002 ms" }
+      ]
+    },
+    {
+      "test": "CORE-03.1",
+      "requirement": "CORE-03",
+      "requirement_text": "Sets `asCapable` to TRUE after 2 to 5 successful Pdelay exchanges",
+      "reference": "§2.2",
+      "title": "asCapable after 2 to 5 exchanges",
+      "verdict": "PASS",
+      "summary": "asCapable TRUE after 3 exchanges",
+      "evidence": [
+        { "seconds": 0.0, "note": "link up" },
+        { "seconds": 3.0, "note": "after exchange 3: asCapable TRUE" }
+      ]
+    },
+    {
+      "test": "CORE-04.1",
+      "requirement": "CORE-04",
+      "requirement_text": "Sends `Pdelay_Resp` within 15 ms",
+      "reference": "§2.2",
+      "title": "Pdelay_Resp within 15 ms",
+      "verdict": "PASS",
+      "summary": "10 of 10 answered, slowest in 1.2 ms",
+      "evidence": [
+        { "seconds": 9.0012, "note": "request 10 answered in 1.2 ms" }
+      ]
+    },
+    {
+      "test": "CORE-05.1",
+      "requirement": "CORE-05",
+      "requirement_text": "Keeps `asCapable` TRUE for a measured link delay between −80 ns and 0 ns",
+      "reference": "§2.2",
+      "title": "asCapable with a negative link delay",
+      "verdict": "PASS",
+      "summary": "asCapable stayed TRUE at -40 ns and -70 ns",
+      "evidence": [
+        { "seconds": 12.0, "note": "link delay -40 ns" },
+        { "seconds": 30.0, "note": "link delay -70 ns" }
+      ]
+    },
+    {
+      "test": "CORE-06.1",
+      "requirement": "CORE-06",
+      "requirement_text": "Stops sending `Pdelay_Req` after three successive requests answered by more than one clock identity, counted over at least 3 s at a Pdelay interval shorter than 1 s, or falls back to AVB Lite",
+      "reference": "§2.2",
+      "title": "Pdelay_Req stops with several responders",
+      "verdict": "PASS",
+      "summary": "no Pdelay_Req after the third answered by two clocks",
+      "evidence": [
+        { "seconds": 3.0, "note": "third request answered by two clocks" }
+      ]
+    }
+  ]
+}

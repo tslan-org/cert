@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A bug or a question about tslan-cert
+    url: https://github.com/tslan-org/cert-tool/issues
+    about: The test tool has its own repository.
+  - name: A question about a tsLAN profile
+    url: https://github.com/tslan-org/profiles/issues
+    about: The profiles have their own repository.

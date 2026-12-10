@@ -1,0 +1,170 @@
+# Checks a pull request that adds or changes a listing.
+#
+# It runs on `pull_request`, never `pull_request_target`: a pull request
+# from a fork gets a read-only token and no secrets, so nothing in the
+# pull request can write to the repository. The result goes into an
+# artifact, and the report workflow, which starts when this one ends,
+# posts it as a comment and sets the label.
+name: Check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify bundle
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v7
+        with:
+          # The merge commit and its first parent, the base branch.
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Find the listing
+        id: changes
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/check-result"
+          printf '## Changes\n\n' >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/check-changes.py --base HEAD^1 --head HEAD \
+            --json "$RUNNER_TEMP/check-result/changes.json" --github-output "$GITHUB_OUTPUT" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Install the tslan-cert release the bundle names
+        id: tool
+        if: steps.changes.outputs.listing != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LISTING: ${{ steps.changes.outputs.listing }}
+        run: |
+          record() {
+            jq -n --arg version "$version" --argjson installed "$1" --arg detail "$2" \
+              '{version: $version, installed: $installed, detail: $detail}' \
+              > "$RUNNER_TEMP/check-result/tool.json"
+          }
+          # A version that is safe in a tag and a file name; whether it is
+          # a release is for verify to say.
+          version_pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+          version=$(jq -r '.tool_version // empty | strings' "$LISTING/manifest.json" 2>/dev/null || true)
+          if [[ ! $version =~ $version_pattern ]]; then
+            version=
+            record false "manifest.json names no tslan-cert version that can be downloaded"
+            echo "::error::manifest.json names no tslan-cert version that can be downloaded"
+            exit 1
+          fi
+          tarball="tslan-cert-${version}-x86_64-unknown-linux-gnu.tar.gz"
+          install_dir="$RUNNER_TEMP/tslan-cert"
+          mkdir -p "$install_dir"
+          cd "$install_dir"
+          if ! gh release download "v${version}" --repo tslan-org/cert-tool \
+              --pattern "$tarball" --pattern SHA256SUMS; then
+            record false "no release v${version} of tslan-org/cert-tool with ${tarball}"
+            exit 1
+          fi
+          awk -v name="$tarball" '$2 == name || $2 == "*" name' SHA256SUMS > expected.sha256
+          if [[ $(wc -l < expected.sha256) -ne 1 ]] || ! sha256sum --check --strict expected.sha256; then
+            record false "${tarball} does not match the release's SHA256SUMS"
+            exit 1
+          fi
+          if ! gh attestation verify "$tarball" --repo tslan-org/cert-tool \
+              --source-ref "refs/tags/v${version}"; then
+            record false "${tarball} has no build provenance attestation from tslan-org/cert-tool at v${version}"
+            exit 1
+          fi
+          mkdir unpacked
+          tar -xzf "$tarball" -C unpacked --no-same-owner
+          mapfile -t binaries < <(find unpacked -type f -name tslan-cert)
+          if [[ ${#binaries[@]} -ne 1 ]]; then
+            record false "${tarball} does not hold one tslan-cert program"
+            exit 1
+          fi
+          chmod +x "${binaries[0]}"
+          echo "binary=$install_dir/${binaries[0]}" >> "$GITHUB_OUTPUT"
+          record true "checksum and build provenance checked"
+
+      - name: Run tslan-cert verify
+        id: verify
+        if: steps.tool.outcome == 'success'
+        continue-on-error: true
+        env:
+          LISTING: ${{ steps.changes.outputs.listing }}
+          TSLAN_CERT: ${{ steps.tool.outputs.binary }}
+        run: |
+          # The listing holds the bundle plus submission.toml and
+          # status.toml, which the bundle's manifest does not list, so
+          # verify gets the bundle on its own.
+          bundle="$RUNNER_TEMP/bundle"
+          rm -rf "$bundle"
+          cp -R "$LISTING" "$bundle"
+          rm -f "$bundle/submission.toml" "$bundle/status.toml"
+          "$TSLAN_CERT" --version || true
+          "$TSLAN_CERT" verify "$bundle" --markdown >> "$GITHUB_STEP_SUMMARY" || true
+          status=0
+          "$TSLAN_CERT" verify "$bundle" --json > "$RUNNER_TEMP/check-result/result.json" || status=$?
+          exit "$status"
+
+      - name: Check submission.toml and status.toml
+        id: submission
+        if: steps.changes.outputs.listing != ''
+        continue-on-error: true
+        env:
+          LISTING: ${{ steps.changes.outputs.listing }}
+        run: |
+          python3 tools/validate-submission.py "$LISTING" \
+            --json "$RUNNER_TEMP/check-result/submission.json" --markdown >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record the outcome
+        if: always()
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGES: ${{ steps.changes.outcome }}
+          TOOL: ${{ steps.tool.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          SUBMISSION: ${{ steps.submission.outcome }}
+        run: |
+          result="$RUNNER_TEMP/check-result"
+          mkdir -p "$result"
+          printf '%s\n' "$PR_NUMBER" > "$result/pr-number"
+          jq -n --arg changes "$CHANGES" --arg tool "$TOOL" --arg verify "$VERIFY" \
+            --arg submission "$SUBMISSION" \
+            '{changes: $changes, tool: $tool, verify: $verify, submission: $submission}' \
+            > "$result/steps.json"
+
+      - name: Keep the result for the report workflow
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-result
+          path: ${{ runner.temp }}/check-result
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Result
+        if: always()
+        env:
+          CHANGES: ${{ steps.changes.outcome }}
+          TOOL: ${{ steps.tool.outcome }}
+          VERIFY: ${{ steps.verify.outcome }}
+          SUBMISSION: ${{ steps.submission.outcome }}
+        run: |
+          failed=0
+          for outcome in "CHANGES=$CHANGES" "TOOL=$TOOL" "VERIFY=$VERIFY" "SUBMISSION=$SUBMISSION"; do
+            case ${outcome#*=} in
+              success|skipped) ;;
+              *) echo "::error::${outcome%%=*} ended ${outcome#*=}"; failed=1 ;;
+            esac
+          done
+          exit "$failed"

@@ -1,0 +1,5 @@
+# Example only, not a real device: the listings repository's test fixture.
+state = "listed"
+since = "2026-12-09"
+reason = ""
+superseded_by = ""

@@ -1,0 +1,8 @@
+# Example only, not a real device: the listings repository's test fixture.
+vendor = "Example Audio"
+device = "Studio Mic"
+firmware = "1.2.3"
+contact = "certification@example.com"
+profiles = [ { key = "avb_core", version = "0.9-draft" } ]
+roles = ["talker"]
+lab = ""

@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "tool": "tslan-cert",
+  "tool_version": "0.1.0",
+  "certify": true,
+  "created": "2026-12-09T10:00:00Z",
+  "dut": {
+    "description": "Example only, not a real device: the listings repository's test fixture",
+    "entity_id": "0x0200000000000001",
+    "entity_name": "Studio Mic",
+    "firmware": "1.2.3"
+  },
+  "profiles": [ { "key": "avb_core", "version": "0.9-draft" } ],
+  "files": {
+    "results.json": "sha256:58f762334f770c3b7896319e7f66712a3b77e1d5db23abdb9488da3a3f08ef0e",
+    "report.html": "sha256:6b8b216277e10527f87e21663bf4461a79a360647af3abda2efd9c87c343ade9",
+    "junit.xml": "sha256:6179316fe28b5016d5841a79e9c41be3b142f26c4f383aefec9f55a8066d6475",
+    "pics.toml": "sha256:3d2bb2ef662c52738b7dde6ae9248d6fbebc380c73765ce11a49c68e042cc552",
+    "captures/CORE-01.1.pcapng": "sha256:41ad6830899ddb2479a375300c7393d30e430cb2c4c8e4ad4b3ee36f131ef3fa",
+    "captures/CORE-03.1.pcapng": "sha256:41ad6830899ddb2479a375300c7393d30e430cb2c4c8e4ad4b3ee36f131ef3fa",
+    "captures/CORE-04.1.pcapng": "sha256:41ad6830899ddb2479a375300c7393d30e430cb2c4c8e4ad4b3ee36f131ef3fa",
+    "captures/CORE-05.1.pcapng": "sha256:41ad6830899ddb2479a375300c7393d30e430cb2c4c8e4ad4b3ee36f131ef3fa",
+    "captures/CORE-06.1.pcapng": "sha256:41ad6830899ddb2479a375300c7393d30e430cb2c4c8e4ad4b3ee36f131ef3fa"
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example only, not a real device: the listings repository's test fixture. -->
+<testsuites name="tslan-cert" tests="5" failures="0">
+  <testsuite name="avb_core" tests="5" failures="0">
+    <testcase classname="avb_core" name="CORE-01.1 Pdelay_Req intervals"/>
+    <testcase classname="avb_core" name="CORE-03.1 asCapable after 2 to 5 exchanges"/>
+    <testcase classname="avb_core" name="CORE-04.1 Pdelay_Resp within 15 ms"/>
+    <testcase classname="avb_core" name="CORE-05.1 asCapable with a negative link delay"/>
+    <testcase classname="avb_core" name="CORE-06.1 Pdelay_Req stops with several responders"/>
+  </testsuite>
+</testsuites>

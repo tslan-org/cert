@@ -20,6 +20,41 @@ Anyone who reproduces a failure on a listed device will be able to report it her
 
 The [certification guide](https://github.com/tslan-org/cert-tool/blob/main/docs/guide.md#8-certify-a-device) has the details.
 
+## What is here
+
+| Path | What it is |
+|---|---|
+| `listings/` | One folder per listing, `listings/<vendor>/<device>/<firmware>/`: the bundle, the vendor's `submission.toml` and, once listed, `status.toml`. [listings/README.md](listings/README.md) describes each file. |
+| `tools/` | The scripts the workflows run, in Python with its standard library only |
+| `tests/` | Tests for the scripts, on an example listing that is not a real device |
+| `.github/` | The workflows, the pull request template, the "Report a failure" form and CODEOWNERS |
+
+## The workflows
+
+- **Check** runs on each pull request. It finds the listing the pull request adds or changes, and checks that the pull request changes only that listing and only the files a listing holds. It then installs the release of tslan-cert that the bundle names, checks the release's checksum and build provenance, runs `tslan-cert verify` on the bundle, with the result for each requirement in the job's summary, and checks `submission.toml` and `status.toml`. It runs with a read-only token, so a pull request from a fork cannot write anything.
+- **Report** starts when Check ends. From the default branch, it posts the result as one comment on the pull request, updated on each new push, and sets the label `checks passed` or `checks failed`. It reads Check's result as data only, and checks it against what GitHub says about the pull request first.
+- **Site** builds the listing site from the default branch on each change to the listings, and deploys it to GitHub Pages.
+
+## Building the site
+
+With Python 3.11 or later:
+
+```sh
+python3 tools/build-site.py
+```
+
+It writes the site to `site/`: `index.html`, a page for each listed device beside a copy of its bundle, and `listings.json`. To check a listing's `submission.toml` and `status.toml`:
+
+```sh
+python3 tools/validate-submission.py listings/<vendor>/<device>/<firmware>
+```
+
+To run the tests:
+
+```sh
+python3 -m unittest discover -s tests
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

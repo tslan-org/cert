@@ -1,0 +1,70 @@
+name: Report a failure
+description: A test fails on a listed device and firmware, and you can show it with your own bundle.
+title: "Failure: "
+labels: ["failure report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when a listed device, at the listed firmware version, fails a test on your own run of tslan-cert. When a maintainer reproduces the failure, or the vendor agrees with it, the listing is withdrawn until a fixed firmware is listed.
+
+        For a bug in tslan-cert itself, open an issue in [tslan-org/cert-tool](https://github.com/tslan-org/cert-tool/issues) instead.
+
+  - type: input
+    id: listing
+    attributes:
+      label: Listing
+      description: The listing's folder in this repository.
+      placeholder: listings/example-audio/studio-mic/1-2-3
+    validations:
+      required: true
+
+  - type: input
+    id: test
+    attributes:
+      label: Test ID
+      description: The test that fails on your run, as the report names it.
+      placeholder: CORE-04.1
+    validations:
+      required: true
+
+  - type: input
+    id: tool-version
+    attributes:
+      label: tslan-cert version
+      description: What `tslan-cert --version` prints. Use a released version, so that others can repeat the run.
+      placeholder: tslan-cert 1.0.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How you reproduced it
+      description: |
+        How the device was set up and cabled (directly, or through which switch), the command you ran, how often the test fails, and anything else that differs from a plain run.
+      placeholder: |
+        Cabled directly to the test port, firmware 1.2.3 as listed.
+        Ran `tslan-cert run --certify --pics pics.toml`.
+        CORE-04.1 failed in 3 runs out of 3: ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: bundle
+    attributes:
+      label: Your bundle
+      description: |
+        A link to your bundle, or the bundle attached here as a .zip. It should pass every check of `tslan-cert verify` except the verdicts, which show the failure.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: The device ran the firmware version of the listing.
+          required: true
+        - label: I ran `tslan-cert verify` on my bundle, and only the verdicts check fails.
+          required: true

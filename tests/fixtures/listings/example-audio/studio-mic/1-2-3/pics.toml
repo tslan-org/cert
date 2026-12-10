@@ -1,0 +1,10 @@
+# Example only, not a real device: the listings repository's test fixture.
+
+[device]
+name = "Studio Mic"
+firmware = "1.2.3"
+
+[[profiles]]
+key = "avb_core"
+version = "0.9-draft"
+roles = ["talker"]
