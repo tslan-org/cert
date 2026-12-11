@@ -363,7 +363,7 @@ class BuildSiteTest(TemporaryListings):
     def test_unlisted_listing_is_left_out(self):
         (self.listing / "status.toml").unlink()
         site = self.built()
-        self.assertIn("No devices are listed yet.", (site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("Certification submissions are not open yet.", (site / "index.html").read_text(encoding="utf-8"))
         self.assertFalse((site / LISTING_PATH).exists())
         self.assertEqual(json.loads((site / "listings.json").read_text(encoding="utf-8"))["listings"], [])
 
@@ -372,7 +372,7 @@ class BuildSiteTest(TemporaryListings):
         self.listings.mkdir()
         (self.listings / "README.md").write_text("# Listings\n", encoding="utf-8")
         site = self.built()
-        self.assertIn("No devices are listed yet.", (site / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("Certification submissions are not open yet.", (site / "index.html").read_text(encoding="utf-8"))
 
     def test_withdrawn_listing_is_marked(self):
         self.edit(self.listing / "status.toml", 'state = "listed"', 'state = "withdrawn"')

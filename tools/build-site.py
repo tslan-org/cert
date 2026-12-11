@@ -406,7 +406,10 @@ def index_html(listings: list[Listing], repository: str, commit: str | None) -> 
             "</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody>\n</table>"
         )
     else:
-        table = "<p>No devices are listed yet.</p>"
+        table = (
+            "<p>Certification submissions are not open yet. "
+            "They open once the tsLAN profiles are ratified.</p>"
+        )
     body = f"""<h3>Open self-certification</h3>
 <p>tsLAN certification is open to any vendor, and vendors certify their own devices.
 A vendor runs tslan-cert, the conformance test tool, on the device and submits the bundle
@@ -419,7 +422,6 @@ the <a href="https://github.com/tslan-org/profiles">tsLAN profiles</a> that set 
 and the checks that run on each submission.
 The <a href="{GUIDE}">certification guide</a> walks through a run.
 Anyone can run the same tests on a unit they own and check a listing's evidence.</p>
-<p>Submissions open when tslan-cert is complete.</p>
 <h3>Certified devices</h3>
 <p>Each listing keeps the evidence it rests on: the bundle from a run of tslan-cert,
 with its report, results and captures. A withdrawn listing stays here, marked, with the reason.
