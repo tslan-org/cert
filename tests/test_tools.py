@@ -321,6 +321,7 @@ class BuildSiteTest(TemporaryListings):
             self.assertIn('<section id="header">', text)
             self.assertIn('href="https://tslan.org/profiles.html"', text)
             self.assertIn('<span class="brand">tsLAN</span>', text)
+            self.assertIn('<a class="icon icon-verified" href=', text)
 
     def test_bundle_is_copied_unchanged(self):
         site = self.built()

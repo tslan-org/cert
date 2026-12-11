@@ -91,6 +91,35 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 }
 """.strip()
 
+#: The path of Material Symbols' "verified" icon, filled (Apache License 2.0).
+VERIFIED_ICON = (
+    "m344-60-76-128-144-32 14-148-98-112 98-112-14-148 144-32 76-128 136 58 136-58 76 128 144 32-14 148 "
+    "98 112-98 112 14 148-144 32-76 128-136-58-136 58Zm94-278 226-226-56-58-170 170-86-84-56 56 142 142Z"
+)
+
+
+def icon_url(color: str) -> str:
+    """The verified icon in `color`, as a CSS url()."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">'
+        f'<path fill="{color}" d="{VERIFIED_ICON}"/></svg>'
+    )
+    return f'url("data:image/svg+xml,{quote(svg)}")'
+
+
+def badge_style(selector: str, back: str, color: str) -> str:
+    """A navigation badge with the verified icon, as tslan.org draws its own badge."""
+    return f"{selector} {{ content: '\\00a0'; background: {back} {icon_url(color)} center / 62% no-repeat; }}"
+
+
+#: The site's navigation badge, and the same badge under the pointer.
+BADGE_STYLE = "\n".join(
+    (
+        badge_style("#nav > ul > li > a.icon-verified:before", "#414868", "#c0caf5"),
+        badge_style("#nav > ul > li:hover > a.icon-verified:before", "#7aa2f7", "#ffffff"),
+    )
+)
+
 
 class SiteError(Exception):
     """A listing the site cannot be built from."""
@@ -254,7 +283,7 @@ def brand(text: str) -> str:
 
 def navigation_html(home: str) -> str:
     """tslan.org's navigation, with the site's own link last."""
-    links = [*NAVIGATION, (home, "icon solid fa-certificate", "Certified")]
+    links = [*NAVIGATION, (home, "icon icon-verified", "Certified")]
     return "\n".join(
         f'<li><a class="{icon}" href="{address}" aria-label="{escape(label)}">'
         f"<span>{brand(escape(label))}</span></a></li>"
@@ -282,6 +311,7 @@ def page(title: str, home: str, body: str, footer: str) -> str:
 <link rel="apple-touch-icon" href="{TSLAN}images/tsLAN%20Logo%20(1).png">
 <style>
 {STYLE}
+{BADGE_STYLE}
 </style>
 </head>
 <body class="no-sidebar">
