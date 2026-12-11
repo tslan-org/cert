@@ -9,11 +9,12 @@ commit a pull_request workflow checks out) with `--head` (default
 HEAD). A submission changes one listing,
 `listings/<vendor>/<device>/<firmware>/`, and in it only the files a
 listing holds: the bundle (manifest.json, results.json, report.html,
-junit.xml, pics.toml, captures/*.pcapng), submission.toml and
-status.toml. A listing already in the base branch is evidence that has
-been reviewed, so a change to it may only add or change its
-status.toml. A pull request that changes nothing in a listing folder is
-not a submission, and passes.
+junit.xml, pics.toml, captures/*.pcapng, and for AVB Wireless
+wireless/air.pcapng and wireless/wired.pcapng, or .pcap),
+submission.toml and status.toml. A listing already in the base
+branch is evidence that has been reviewed, so a change to it may only
+add or change its status.toml. A pull request that changes nothing
+in a listing folder is not a submission, and passes.
 
 Prints the listing and the problems, as Markdown that also reads as
 plain text. With --json, writes
@@ -113,7 +114,8 @@ def _check_listing_changes(listing: str, changes: list[Change], in_base: bool) -
         elif not listinglib.is_allowed_file(relative):
             problems.append(
                 f"`{change.path}` is not a file a listing holds (the bundle's files, "
-                "captures/*.pcapng, submission.toml and status.toml)"
+                "captures/*.pcapng, wireless/air.pcapng and wireless/wired.pcapng or .pcap, "
+                "submission.toml and status.toml)"
             )
         elif change.status == "D":
             problems.append(

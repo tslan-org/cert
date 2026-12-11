@@ -129,10 +129,12 @@ class FolderNameTest(unittest.TestCase):
 
     def test_allowed_files(self):
         for name in ("manifest.json", "results.json", "report.html", "junit.xml", "pics.toml",
-                     "submission.toml", "status.toml", "captures/CORE-04.1.pcapng"):
+                     "submission.toml", "status.toml", "captures/CORE-04.1.pcapng",
+                     "wireless/air.pcapng", "wireless/air.pcap", "wireless/wired.pcap"):
             self.assertTrue(listinglib.is_allowed_file(name), name)
         for name in ("README.md", "index.html", "captures/a/b.pcapng", "captures/x.pcap",
-                     "captures/.hidden.pcapng", "other/CORE-04.1.pcapng", ""):
+                     "captures/.hidden.pcapng", "other/CORE-04.1.pcapng", "",
+                     "wireless/other.pcapng", "wireless/air.json", "wireless/a/air.pcap"):
             self.assertFalse(listinglib.is_allowed_file(name), name)
 
 

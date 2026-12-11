@@ -35,6 +35,13 @@ CAPTURES_FOLDER = "captures"
 #: A capture's file name, such as `CORE-04.1.pcapng`.
 CAPTURE_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.pcapng")
 
+#: The folder of a bundle that holds, for AVB Wireless, the capture of
+#: the air its capture checks read, and of the access point's wired port.
+WIRELESS_FOLDER = "wireless"
+
+#: The files of the wireless folder, as the operator took each capture.
+WIRELESS_FILES = ("air.pcapng", "air.pcap", "wired.pcapng", "wired.pcap")
+
 #: The states of a listing, in `status.toml`.
 STATES = ("listed", "withdrawn", "superseded")
 
@@ -80,6 +87,8 @@ def is_allowed_file(relative_path: str) -> bool:
         return parts[0] in BUNDLE_FILES or parts[0] in LISTING_FILES
     if len(parts) == 2 and parts[0] == CAPTURES_FOLDER:
         return CAPTURE_PATTERN.fullmatch(parts[1]) is not None
+    if len(parts) == 2 and parts[0] == WIRELESS_FOLDER:
+        return parts[1] in WIRELESS_FILES
     return False
 
 

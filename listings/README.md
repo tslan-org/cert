@@ -20,6 +20,7 @@ The bundle, as `tslan-cert run --certify` wrote it, unchanged:
 | `junit.xml` | The results for CI systems |
 | `pics.toml` | The PICS the run used: what the vendor declares about the device |
 | `captures/` | One capture per test, such as `captures/CORE-04.1.pcapng`, with the frames the test used |
+| `wireless/` | For AVB Wireless, the capture of the air the capture checks read, `air.pcapng` or `air.pcap`, and of the access point's wired port if one was taken |
 
 Beside the bundle:
 
