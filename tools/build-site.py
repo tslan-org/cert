@@ -55,6 +55,9 @@ VERDICTS = ("PASS", "FAIL", "WARN", "INCONCLUSIVE", "NOT APPLICABLE", "DECLARED"
 #: tslan.org, whose stylesheet, icons and navigation the site shares.
 TSLAN = "https://tslan.org/"
 
+#: The certification guide, in tslan-cert's documentation.
+GUIDE = "https://github.com/tslan-org/cert-tool/blob/main/docs/guide.md#8-certify-a-device"
+
 #: The links of tslan.org's navigation: (address, icon class, label).
 NAVIGATION = (
     (TSLAN, "icon icon-tslan", "tsLAN"),
@@ -404,10 +407,23 @@ def index_html(listings: list[Listing], repository: str, commit: str | None) -> 
         )
     else:
         table = "<p>No devices are listed yet.</p>"
-    body = f"""<p>Each listing keeps the evidence it rests on: the bundle from a run of tslan-cert,
-the conformance test tool, with its report, results and captures.
-A withdrawn listing stays here, marked, with the reason.</p>
-<p>The same data is in <a href="listings.json">listings.json</a>.</p>
+    body = f"""<h3>Open self-certification</h3>
+<p>tsLAN certification is open to any vendor, and vendors certify their own devices.
+A vendor runs tslan-cert, the conformance test tool, on the device and submits the bundle
+the run writes as a pull request to <a href="https://github.com/{escape(repository)}">{escape(repository)}</a>.
+A workflow checks the bundle, and a tsLAN maintainer reviews what a workflow cannot,
+such as that the submitter speaks for the vendor. Merging the pull request lists the device here.</p>
+<p>Every tool the process needs is free and open source, under the MIT License:
+the <a href="https://github.com/tslan-org/profiles">tsLAN profiles</a> that set the requirements,
+<a href="https://github.com/tslan-org/cert-tool">tslan-cert</a>, which tests a device against them,
+and the checks that run on each submission.
+The <a href="{GUIDE}">certification guide</a> walks through a run.
+Anyone can run the same tests on a unit they own and check a listing's evidence.</p>
+<p>Submissions open when tslan-cert is complete.</p>
+<h3>Certified devices</h3>
+<p>Each listing keeps the evidence it rests on: the bundle from a run of tslan-cert,
+with its report, results and captures. A withdrawn listing stays here, marked, with the reason.
+The same data is in <a href="listings.json">listings.json</a>.</p>
 {table}"""
     return page("tsLAN certified devices", "./", body, footer_html(repository, commit))
 

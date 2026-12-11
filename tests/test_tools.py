@@ -292,7 +292,8 @@ class BuildSiteTest(TemporaryListings):
         self.assertIn('<html lang="en">', index)
         for text in ("Example Audio", f'href="{LISTING_PATH}/"', ">Studio Mic</a>", "1.2.3",
                      "AVB Core 0.9-draft", "Listed", "2026-12-09", 'href="listings.json"',
-                     '<th scope="col">Vendor</th>', "0123456789ab"):
+                     '<th scope="col">Vendor</th>', "0123456789ab", "Open self-certification",
+                     'href="https://github.com/tslan-org/cert-tool"'):
             self.assertIn(text, index)
         self.assertNotIn("<script", index)
 
