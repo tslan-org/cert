@@ -311,6 +311,15 @@ class BuildSiteTest(TemporaryListings):
         self.assertIn(sha256(FIXTURE / "results.json"), page)
         self.assertNotIn("<script", page)
 
+    def test_pages_share_the_design_of_tslan_org(self):
+        site = self.built()
+        for page in (site / "index.html", site / LISTING_PATH / "index.html"):
+            text = page.read_text(encoding="utf-8")
+            self.assertIn('<link rel="stylesheet" href="https://tslan.org/assets/css/main.css">', text)
+            self.assertIn('<section id="header">', text)
+            self.assertIn('href="https://tslan.org/profiles.html"', text)
+            self.assertIn('<span class="brand">tsLAN</span>', text)
+
     def test_bundle_is_copied_unchanged(self):
         site = self.built()
         manifest = json.loads((FIXTURE / "manifest.json").read_text(encoding="utf-8"))

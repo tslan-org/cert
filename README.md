@@ -14,7 +14,7 @@ Certification is self-run, and it happens here:
 2. The vendor opens a pull request that adds the bundle under `listings/<vendor>/<device>/<firmware>/`.
 3. A workflow runs `tslan-cert verify` on the bundle and labels the pull request with the result.
 4. A tsLAN maintainer reviews what a workflow cannot check, such as that the submitter speaks for the vendor and that the firmware version is one that ships.
-5. Merging the pull request lists the device on the listing site, built from this repository on GitHub Pages, with `listings.json` for anyone who wants the data.
+5. Merging the pull request lists the device on the listing site, [cert.tslan.org](https://cert.tslan.org/), built from this repository on GitHub Pages, with `listings.json` for anyone who wants the data.
 
 Anyone who reproduces a failure on a listed device will be able to report it here, with their own bundle. A confirmed failure withdraws the listing until a fixed firmware is listed.
 
@@ -43,7 +43,7 @@ With Python 3.11 or later:
 python3 tools/build-site.py
 ```
 
-It writes the site to `site/`: `index.html`, a page for each listed device beside a copy of its bundle, and `listings.json`. To check a listing's `submission.toml` and `status.toml`:
+It writes the site to `site/`: `index.html`, a page for each listed device beside a copy of its bundle, and `listings.json`. The pages share the design of [tslan.org](https://tslan.org/) and load its stylesheet from there, so they show unstyled without a network connection. To check a listing's `submission.toml` and `status.toml`:
 
 ```sh
 python3 tools/validate-submission.py listings/<vendor>/<device>/<firmware>

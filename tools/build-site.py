@@ -52,34 +52,43 @@ PROFILE_NAMES = {
 
 VERDICTS = ("PASS", "FAIL", "WARN", "INCONCLUSIVE", "NOT APPLICABLE", "DECLARED")
 
+#: tslan.org, whose stylesheet, icons and navigation the site shares.
+TSLAN = "https://tslan.org/"
+
+#: The links of tslan.org's navigation: (address, icon class, label).
+NAVIGATION = (
+    (TSLAN, "icon icon-tslan", "tsLAN"),
+    (TSLAN + "profiles.html", "icon solid fa-clipboard-list", "Profiles"),
+    (TSLAN + "tools.html", "icon solid fa-terminal", "CLI Tools"),
+)
+
+#: What the site adds to tslan.org's stylesheet, in its colors.
 STYLE = """
-:root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0;
-  --back: #ffffff; --head: #f6f8fa; --link: #0550ae; --pass: #116329; --fail: #a40e26;
-  --warn: #7d4e00; }
-@media (prefers-color-scheme: dark) {
-  :root { --text: #e6edf3; --muted: #9198a1; --line: #3d444d; --back: #0d1117;
-    --head: #151b23; --link: #4493f8; --pass: #3fb950; --fail: #f47067; --warn: #d29922; } }
-body { margin: 0 auto; max-width: 72rem; padding: 1rem 1.5rem 3rem; color: var(--text);
-  background: var(--back); font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-a { color: var(--link); }
-h1 { font-size: 1.75rem; margin: 1rem 0; }
-h2 { font-size: 1.25rem; margin-top: 2rem; }
-table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
-th, td { border: 1px solid var(--line); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
-thead th { background: var(--head); }
-tr.inactive td { color: var(--muted); }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1.5rem; }
-dt { font-weight: 600; }
-dd { margin: 0; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+caption { caption-side: top; text-align: left; color: #737aa2; font-size: 0.85em;
+  text-transform: uppercase; letter-spacing: 2px; padding-bottom: 0.75em; }
+table td { vertical-align: top; }
+.table-wrapper { overflow-x: auto; margin-bottom: 2em; }
+.table-wrapper table { margin-bottom: 0; }
+tr.inactive td, .muted { color: #737aa2; }
+table.results td:first-child { white-space: nowrap; }
 td.hash { word-break: break-all; }
-.notice { border: 1px solid var(--line); border-left: 0.3rem solid var(--fail); padding: 0.5rem 1rem; }
-.verdict-pass { color: var(--pass); }
-.verdict-fail { color: var(--fail); font-weight: 600; }
-.verdict-warn, .verdict-inconclusive { color: var(--warn); }
-.muted, footer { color: var(--muted); }
-footer { margin-top: 3rem; font-size: 0.9rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35em 1.5em; margin-bottom: 2em; }
+dt { font-weight: 600; color: #c0caf5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; color: #c0caf5; }
+.notice { text-align: left; background: #1f2335; border-left: solid 0.3em #f7768e; padding: 0.75em 1em; }
+.verdict-pass { color: #9ece6a; }
+.verdict-fail { color: #f7768e; font-weight: 600; }
+.verdict-warn, .verdict-inconclusive { color: #e0af68; }
+#footer small { color: #737aa2; }
+@media screen and (max-width: 980px) { #nav { display: block; } }
+@media screen and (max-width: 736px) {
+  #nav { top: 1.5em; }
+  #nav > ul > li { padding-right: 0.75em; }
+  #nav > ul > li > a > span { display: none; }
+  #nav > ul > li > a:before { margin-right: 0; }
+  dl { grid-template-columns: 1fr; gap: 0 0; }
+  dd { margin-bottom: 0.75em; }
+}
 """.strip()
 
 
@@ -238,24 +247,71 @@ def profiles_text(listing: Listing) -> str:
     return ", ".join(profile_text(profile) for profile in listing.submission["profiles"])
 
 
+def brand(text: str) -> str:
+    """Keeps the lowercase "ts" of "tsLAN" in text tslan.org's style uppercases."""
+    return text.replace("tsLAN", '<span class="brand">tsLAN</span>')
+
+
+def navigation_html(home: str) -> str:
+    """tslan.org's navigation, with the site's own link last."""
+    links = [*NAVIGATION, (home, "icon solid fa-certificate", "Certified")]
+    return "\n".join(
+        f'<li><a class="{icon}" href="{address}" aria-label="{escape(label)}">'
+        f"<span>{brand(escape(label))}</span></a></li>"
+        for address, icon, label in links
+    )
+
+
+def table_html(table: str) -> str:
+    """A table that scrolls sideways on a narrow screen."""
+    return f'<div class="table-wrapper">\n{table}\n</div>'
+
+
 def page(title: str, home: str, body: str, footer: str) -> str:
-    """A whole page."""
+    """A whole page, in tslan.org's layout and stylesheet."""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{TSLAN}assets/css/main.css">
+<link rel="icon" type="image/png" href="{TSLAN}images/tsLAN%20Logo%20(1).png">
+<link rel="apple-touch-icon" href="{TSLAN}images/tsLAN%20Logo%20(1).png">
 <style>
 {STYLE}
 </style>
 </head>
-<body>
-<header><p><a href="{home}">tsLAN certified devices</a></p></header>
-<main>
+<body class="no-sidebar">
+<div id="page-wrapper">
+<section id="header">
+<div class="container">
+<h1 id="logo"><a href="{home}">Certified Devices</a></h1>
+<p>Devices certified to the {brand("tsLAN")} profiles</p>
+<nav id="nav">
+<ul>
+{navigation_html(home)}
+</ul>
+</nav>
+</div>
+</section>
+<section id="main">
+<div class="container">
+<div id="content">
+<article class="box post">
 {body}
-</main>
-<footer>{footer}</footer>
+</article>
+</div>
+</div>
+</section>
+<section id="footer">
+<div class="container">
+<small>{footer}</small>
+</div>
+</section>
+</div>
 </body>
 </html>
 """
@@ -308,7 +364,7 @@ def index_html(listings: list[Listing], repository: str, commit: str | None) -> 
         caption = f"{listed} listed"
         if len(listings) > listed:
             caption += f", {len(listings) - listed} withdrawn or superseded"
-        table = (
+        table = table_html(
             "<table>\n"
             f"<caption>{escape(caption)}</caption>\n"
             "<thead><tr>"
@@ -318,10 +374,9 @@ def index_html(listings: list[Listing], repository: str, commit: str | None) -> 
         )
     else:
         table = "<p>No devices are listed yet.</p>"
-    body = f"""<h1>tsLAN certified devices</h1>
-<p>The devices certified to the <a href="https://github.com/tslan-org/profiles">tsLAN profiles</a>.
-Each listing keeps the evidence it rests on: the bundle from a run of tslan-cert, the conformance test tool,
-with its report, results and captures. A withdrawn listing stays here, marked, with the reason.</p>
+    body = f"""<p>Each listing keeps the evidence it rests on: the bundle from a run of tslan-cert,
+the conformance test tool, with its report, results and captures.
+A withdrawn listing stays here, marked, with the reason.</p>
 <p>The same data is in <a href="listings.json">listings.json</a>.</p>
 {table}"""
     return page("tsLAN certified devices", "./", body, footer_html(repository, commit))
@@ -376,8 +431,8 @@ def listing_html(listing: Listing, repository: str, commit: str | None) -> str:
             f"<td>{escape_with_code(result['summary'])}</td>"
             "</tr>"
         )
-    results_table = (
-        "<table>\n"
+    results_table = table_html(
+        '<table class="results">\n'
         f"<caption>{escape(results_caption(listing.results))}</caption>\n"
         '<thead><tr><th scope="col">Test</th><th scope="col">Requirement</th>'
         '<th scope="col">Verdict</th><th scope="col">Summary</th></tr></thead>\n'
@@ -394,20 +449,20 @@ def listing_html(listing: Listing, repository: str, commit: str | None) -> str:
             f'<td class="hash"><code>{hashlib.sha256(data).hexdigest()}</code></td>'
             "</tr>"
         )
-    files_table = (
+    files_table = table_html(
         "<table>\n<caption>Files</caption>\n"
         '<thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">SHA-256</th></tr></thead>\n'
         "<tbody>\n" + "\n".join(file_rows) + "\n</tbody>\n</table>"
     )
 
-    body = f"""<h1>{escape(title)}</h1>
+    body = f"""<h2>{brand(escape(title))}</h2>
 {notice}<dl>
 {detail_html}
 </dl>
 <p><a href="report.html">The full report</a> of the run, with the evidence for each result.</p>
-<h2>Results</h2>
+<h3>Results</h3>
 {results_table}
-<h2>Bundle</h2>
+<h3>Bundle</h3>
 <p>The bundle from the run, with the vendor's submission.toml and the listing's status.toml.
 They are also in the repository, at <code>{escape(listing.path)}</code>, where
 <code>tslan-cert verify</code> checks them.</p>
