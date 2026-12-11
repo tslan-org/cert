@@ -6,7 +6,7 @@ Each listing is one firmware version of one device, in its own folder:
 
 The folder names come from `submission.toml`: the vendor, the device and the firmware version, in lowercase, with each run of characters other than letters and digits replaced by one hyphen. "Example Audio", "Studio Mic" and "1.2.3" give `listings/example-audio/studio-mic/1-2-3/`.
 
-There are no listings yet: the repository opens for submissions when tslan-cert is complete.
+There are no listings yet: the repository opens for submissions once the tsLAN profiles are ratified.
 
 ## What a listing holds
 

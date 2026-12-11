@@ -4,7 +4,7 @@ The listings of devices certified to the [tsLAN profiles](https://github.com/tsl
 
 ## Not open yet
 
-This repository will open for submissions when tslan-cert is complete. Until then it has no listings, and the steps below may still change.
+This repository will open for submissions once the tsLAN profiles are ratified. Until then it has no listings, and the steps below may still change.
 
 ## How certification will work
 
